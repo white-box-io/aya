@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F8FE8" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/license-AGPL%203.0-1B74CC" alt="License: AGPL 3.0">
-  <img src="https://img.shields.io/badge/installer-coming%20soon-6B7A90" alt="Installer coming soon">
+  <a href="https://github.com/white-box-io/aya/releases/latest"><img src="https://img.shields.io/badge/download-installer-2F8FE8" alt="Download the installer"></a>
 </p>
 
 <p align="center">
@@ -119,7 +119,7 @@
 
 <h2 align="center">Download</h2>
 
-<p align="center">The installer is not ready yet. It will appear under <b>Releases</b> on this page.<br>Choose <b>Watch → Custom → Releases</b> to hear about it.</p>
+<p align="center"><a href="https://github.com/white-box-io/aya/releases/latest"><b>Get the installer</b></a>, about 500 MB with the speech model inside.<br>It is not signed yet, so Windows may warn you. Choose <b>More info → Run anyway</b> if you trust it.</p>
 
 <br>
 

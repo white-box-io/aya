@@ -17,7 +17,9 @@ Remove-Item $bundle -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $sidecars, $models | Out-Null
 
 foreach ($project in $hostProject, $voiceProject) {
-    dotnet publish $project -c Release -r win-x64 --self-contained true -o $sidecars -nologo -v q -p:DebugType=none
+    # Its own output folder, so an Aya that is running from the source folder does not lock the files.
+    $output = Join-Path $bundle "build\$((Get-Item $project).BaseName)\"
+    dotnet publish $project -c Release -r win-x64 --self-contained true -o $sidecars -nologo -v q -p:DebugType=none "-p:BaseOutputPath=$output"
     if ($LASTEXITCODE -ne 0) { throw "publish failed: $project" }
 }
 
@@ -26,11 +28,18 @@ $asr = 'sherpa-onnx-nemotron-speech-streaming-en-0.6b-560ms-int8-2026-04-25'
 New-Item -ItemType Directory -Force (Join-Path $models $asr) | Out-Null
 Copy-Item (Join-Path $voiceModels "$asr\*.onnx"), (Join-Path $voiceModels "$asr\tokens.txt") (Join-Path $models $asr)
 
+# NVIDIA's license asks for both of these next to the model.
+Copy-Item (Join-Path $root 'licenses\nvidia-open-model-license.pdf') (Join-Path $models $asr)
+Set-Content (Join-Path $models "$asr\Notice.txt") 'Licensed by NVIDIA Corporation under the NVIDIA Open Model License'
+
 # Kokoro is not included: the user can install it from the settings (voice/KokoroFiles.cs).
 
 foreach ($file in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md') { Copy-Item (Join-Path $repository $file) $bundle }
+Copy-Item (Join-Path $root 'licenses') $bundle -Recurse
 
 $env:RUSTC_WRAPPER = ''
+# Rust writes source paths into the program; without this they would show the builder's user name.
+$env:RUSTFLAGS = "--remap-path-prefix=$HOME=home --remap-path-prefix=$repository=aya"
 Push-Location (Join-Path $root 'src-tauri')
 try {
     cargo tauri build --config tauri.bundle.conf.json

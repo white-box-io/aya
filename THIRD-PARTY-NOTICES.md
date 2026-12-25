@@ -3,6 +3,8 @@
 Aya is under the GNU AGPL 3.0 (see `LICENSE` and `NOTICE`). The parts below are made by others and keep
 their own licenses.
 
+The full license texts are in `app/licenses` (in the installed app: the `licenses` folder).
+
 ## Idea
 
 - **[Coucou](https://github.com/Louis-CFM/coucou)** by Louis Raillé, MIT. The island at the top of the
@@ -18,6 +20,8 @@ their own licenses.
 | [NAudio](https://github.com/naudio/NAudio) | MIT |
 | [FlaUI](https://github.com/FlaUI/FlaUI) | MIT |
 | [Jint](https://github.com/sebastienros/jint) | BSD 2-Clause |
+| [Acornima](https://github.com/adams85/acornima) | BSD 3-Clause |
+| [.NET](https://github.com/dotnet/runtime) and Windows Forms, inside the installed app | MIT |
 
 ## Fonts and logos
 
@@ -27,7 +31,7 @@ their own licenses.
 
 ## Models
 
-The models are not in this repository. They are downloaded separately.
+The models are not in this repository. The installer includes the first one; the second is downloaded when the user asks for it.
 
 - **[Nemotron Speech Streaming 0.6B](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b)**, for
   speech recognition. Licensed by NVIDIA Corporation under the

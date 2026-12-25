@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aya</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/stage.css">
+  <link rel="stylesheet" href="css/orb.css">
+  <link rel="stylesheet" href="css/pill.css">
+</head>
+<body>
+  <main class="stage" id="stage" data-mode="idle">
+    <button class="orb" id="orb" type="button" aria-label="Aya">
+      <span class="halo"></span>
+      <span class="ripple"></span>
+      <span class="petals">
+        <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i>
+      </span>
+      <span class="core"></span>
+      <span class="gaze">
+        <svg class="face lids" viewBox="0 0 54 54" aria-hidden="true">
+          <rect class="eye" x="20.8" y="23.3" width="4" height="7.4" rx="2"/>
+          <rect class="eye" x="29.2" y="23.3" width="4" height="7.4" rx="2"/>
+          <circle class="glint" cx="23.4" cy="25" r="0.85"/>
+          <circle class="glint" cx="31.8" cy="25" r="0.85"/>
+        </svg>
+      </span>
+      <svg class="face" viewBox="0 0 54 54" aria-hidden="true">
+        <path class="line brow" d="M29.3 21.4Q31.4 19.6 33.5 20.6"/>
+        <g class="line smile"><path d="M20.4 28.4Q22.8 23.8 25.2 28.4"/><path d="M28.8 28.4Q31.2 23.8 33.6 28.4"/></g>
+        <g class="line droop"><path d="M20.6 28.2 24.8 26"/><path d="M29.2 26 33.4 28.2"/></g>
+      </svg>
+    </button>
+
+    <section class="pill" id="pill">
+      <div class="status-row" id="statusRow">
+        <img class="brain-logo" id="brainLogo" alt="" hidden>
+        <span class="status" id="statusText">Ready</span>
+        <button class="round stop" id="stopButton" type="button" title="Stop (Esc twice)" aria-label="Stop"><i></i></button>
+      </div>
+
+      <form class="ask" id="askForm" hidden>
+        <input id="askInput" autocomplete="off" spellcheck="false" placeholder="Ask Aya to do something">
+        <button class="round mic" id="micButton" type="button" title="Talk instead (Right Ctrl twice)" aria-label="Talk instead">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5a3.2 3.2 0 0 0 3.2-3.2V6.2a3.2 3.2 0 0 0-6.4 0v5.1a3.2 3.2 0 0 0 3.2 3.2zm5.4-3.2h-1.6a3.8 3.8 0 0 1-7.6 0H6.6a5.4 5.4 0 0 0 4.6 5.3V20h1.6v-3.4a5.4 5.4 0 0 0 4.6-5.3z"/></svg>
+        </button>
+      </form>
+
+      <div class="card" id="card" hidden>
+        <p class="card-text" id="cardText"></p>
+        <div class="card-actions" id="approvalActions" hidden>
+          <button class="chip" id="denyButton" type="button">Deny</button>
+          <button class="chip primary" id="allowButton" type="button">Allow</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="ambient.js"></script>
+  <script src="voices.js"></script>
+  <script src="aya.js"></script>
+</body>
+</html>

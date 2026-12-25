@@ -1,0 +1,21 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "white-box-io",
+    "shortDescription": "Aya: control your PC by voice or text, without screenshots",
+    "resources": {
+      "../aya-bundle/sidecars/": "sidecars/",
+      "../aya-bundle/models/": "models/",
+      "../aya-bundle/LICENSE": "LICENSE",
+      "../aya-bundle/NOTICE": "NOTICE",
+      "../aya-bundle/THIRD-PARTY-NOTICES.md": "THIRD-PARTY-NOTICES.md"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "compression": "zlib"
+      }
+    }
+  }
+}

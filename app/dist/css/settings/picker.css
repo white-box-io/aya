@@ -1,0 +1,60 @@
+/* The searchable list for models and voices. */
+select[data-search] { display: none; }
+
+.picker { flex: none; width: 240px; }
+.field .picker { width: 100%; }
+
+.picker-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.field .picker-button { height: 34px; padding: 0 12px; font-size: 13px; font-weight: 400; }
+.picker-button:hover { background: #f4f6f9; }
+.picker-button:disabled { color: var(--lead); pointer-events: none; }
+.picker-button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.picker-button .icon { width: 10px; height: 10px; color: var(--muted); }
+
+.picker-panel {
+  inset: auto;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+  width: 380px;
+  margin: 4px 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 10px 28px rgba(30, 42, 70, 0.18);
+}
+
+.field .picker-panel { width: anchor-size(width); }
+.picker-panel.short { width: anchor-size(width); }
+
+.picker-search { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 13px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.picker-search input, .field .picker-search input { flex: 1; width: auto; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 13px/18px "Inter", "Segoe UI", sans-serif; }
+.picker-search input:focus-visible, .field .picker-search input:focus-visible { outline: none; }
+.picker-search input::placeholder { color: var(--lead); }
+
+/* A short list needs no search, but the field still takes the arrow keys. */
+.short .picker-search { position: absolute; opacity: 0; pointer-events: none; }
+
+.picker-panel ul { max-height: 232px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.picker-panel li { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 30px; padding: 0 9px; border-radius: 7px; font-size: 13px; }
+.picker-panel li.active { background: var(--side); }
+.picker-panel li b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400; }
+.picker-panel li[aria-selected="true"] b { color: var(--blue); font-weight: 500; }
+.picker-panel li small { flex: 0 1 auto; max-width: 45%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--lead); font-size: 12px; }
+.picker-panel p { margin: 0; padding: 14px 13px 18px; color: var(--muted); font-weight: 400; }

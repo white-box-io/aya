@@ -8,7 +8,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2F8FE8" alt="Windows 10 and 11">
-  <img src="https://img.shields.io/badge/status-coming%20soon-1B74CC" alt="Coming soon">
+  <img src="https://img.shields.io/badge/license-AGPL%203.0-1B74CC" alt="License: AGPL 3.0">
+  <img src="https://img.shields.io/badge/installer-coming%20soon-6B7A90" alt="Installer coming soon">
 </p>
 
 <p align="center">
@@ -118,14 +119,38 @@
 
 <h2 align="center">Download</h2>
 
-<p align="center">Aya is not out yet. The installer will appear under <b>Releases</b> on this page.<br>Choose <b>Watch → Custom → Releases</b> to hear about it.</p>
+<p align="center">The installer is not ready yet. It will appear under <b>Releases</b> on this page.<br>Choose <b>Watch → Custom → Releases</b> to hear about it.</p>
+
+<br>
+
+<h2 align="center">Build it yourself</h2>
+
+<p align="center">You need the <a href="https://dotnet.microsoft.com/download">.NET 10 SDK</a>, <a href="https://rustup.rs">Rust</a> with the Visual Studio C++ build tools, and PowerShell 7.</p>
+
+```powershell
+git clone https://github.com/white-box-io/aya
+cd aya
+pwsh voice/get-models.ps1                      # speech model, 662 MB
+dotnet build control -c Release                # reads and controls apps
+dotnet build voice -c Release -r win-x64       # listens and speaks
+cd app/src-tauri
+cargo build
+target/debug/aya.exe
+```
+
+<table align="center">
+  <tr><th align="center">Folder</th><th align="center">What is in it</th></tr>
+  <tr><td align="center"><code>app</code></td><td align="center">Aya herself: Tauri, Rust, plain HTML, CSS and JS</td></tr>
+  <tr><td align="center"><code>control</code></td><td align="center">C# program that reads and controls Windows apps, and the MCP server</td></tr>
+  <tr><td align="center"><code>voice</code></td><td align="center">C# program for listening and speaking</td></tr>
+</table>
 
 <br>
 
 <h2 align="center">Questions</h2>
 
 <h3 align="center">Is Aya open source?</h3>
-<p align="center">Not for now. This page holds the installer, news and your bug reports.</p>
+<p align="center">Yes, under the <a href="LICENSE">GNU AGPL 3.0</a>. Use it, change it and share it. If you share a changed version, share its source too and keep the credit in <a href="NOTICE">NOTICE</a>.</p>
 
 <h3 align="center">Does it cost anything?</h3>
 <p align="center">Aya does not charge you. Your AI tool or voice service may have its own limits and prices.</p>
@@ -141,4 +166,4 @@
 
 <p align="center"><sub>Claude, Codex, OpenCode, Antigravity, Skydive and the other names and logos belong to their owners. Aya is not made or endorsed by them.</sub></p>
 
-<p align="center"><sub>© 2026 white-box-io. All rights reserved.</sub></p>
+<p align="center"><sub>© 2026 white-box-io. AGPL 3.0. See <a href="THIRD-PARTY-NOTICES.md">the parts made by others</a>.</sub></p>

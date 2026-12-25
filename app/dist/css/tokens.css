@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+
+  --petal-light: #eaf6ff;
+  --petal-mid: #8fd0ff;
+  --petal-deep: #4ea8f5;
+  --glow: 64, 156, 240;
+  --eye: #14233b;
+  --level: 0;
+
+  --text: #18181e;
+  --text-muted: #46484f;
+  --solid: #f4f6fa;
+  --divider: rgba(10, 24, 50, 0.09);
+  --button: #17171a;
+  --button-text: #ffffff;
+  --button-quiet: rgba(20, 30, 60, 0.08);
+  --button-quiet-hover: rgba(20, 30, 60, 0.14);
+
+  --jelly: linear(0, 0.074, 0.255, 0.484, 0.715, 0.914, 1.063, 1.157, 1.2, 1.202, 1.175, 1.131, 1.083, 1.038, 1.002, 0.977, 0.962, 0.958, 0.961, 0.968, 0.978, 0.987, 0.996, 1.002, 1.006, 1.008, 1.009, 1.007, 1.006, 1.004, 1.002, 1, 1);
+  --ease-soft: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* Set by the page from how dark the screen behind Aya is. */
+:root[data-glass="dark"] {
+  color-scheme: dark;
+  --text: #f5f5f7;
+  --text-muted: rgba(255, 255, 255, 0.8);
+  --solid: #262a38;
+  --divider: rgba(255, 255, 255, 0.12);
+  --button: #ffffff;
+  --button-text: #18181e;
+  --button-quiet: rgba(255, 255, 255, 0.16);
+  --button-quiet-hover: rgba(255, 255, 255, 0.24);
+}
+
+[data-mode="approval"] {
+  --petal-light: #fff6e6;
+  --petal-mid: #ffd08a;
+  --petal-deep: #f6a53c;
+  --glow: 240, 160, 50;
+}
+
+[data-mode="answer"] {
+  --petal-light: #eefcf2;
+  --petal-mid: #a5e9bb;
+  --petal-deep: #4ccb7c;
+  --glow: 60, 190, 110;
+}
+
+[data-mode="error"] {
+  --petal-light: #fff0f0;
+  --petal-mid: #ffaeae;
+  --petal-deep: #f26464;
+  --glow: 235, 90, 90;
+}

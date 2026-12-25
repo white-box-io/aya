@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aya settings</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/orb.css">
+  <link rel="stylesheet" href="css/settings/window.css">
+  <link rel="stylesheet" href="css/settings/controls.css">
+  <link rel="stylesheet" href="css/settings/lists.css">
+  <link rel="stylesheet" href="css/settings/dialog.css">
+  <link rel="stylesheet" href="css/settings/picker.css">
+</head>
+<body>
+  <svg hidden>
+    <symbol id="icon-ai" viewBox="0 0 16 16"><path d="M8 1.8c.5 3.6 2.6 5.7 6.2 6.2-3.6.5-5.7 2.6-6.2 6.2-.5-3.6-2.6-5.7-6.2-6.2 3.6-.5 5.7-2.6 6.2-6.200Z"/></symbol>
+    <symbol id="icon-voice" viewBox="0 0 16 16"><rect x="5.8" y="1.6" width="4.4" height="7.8" rx="2.2"/><path d="M3.4 7.600a4.6 4.6 0 0 0 9.2 0M8 12.200v2.2"/></symbol>
+    <symbol id="icon-control" viewBox="0 0 16 16"><path d="m3 2.6 10.4 4.2-4.5 1.7-1.7 4.500Z"/></symbol>
+    <symbol id="icon-memory" viewBox="0 0 16 16"><path d="M4 2.400h8v11.200l-4-2.8-4 2.800Z"/></symbol>
+    <symbol id="icon-connect" viewBox="0 0 16 16"><path d="M5.8 1.800v3M10.2 1.800v3M3.8 4.800h8.400v1.800a4.2 4.2 0 0 1-8.4 0ZM8 10.800v3.4"/></symbol>
+    <symbol id="icon-general" viewBox="0 0 16 16"><path d="M1.8 5.200h7M12.6 5.200h1.600M1.8 10.800h1.600M7.2 10.800h7"/><circle cx="10.7" cy="5.2" r="1.8"/><circle cx="5.3" cy="10.8" r="1.8"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="m10.4 10.4 3.4 3.4"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 16 16"><path d="m3 5.6 5 5 5-5"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 16 16"><path d="m3.6 3.6 8.8 8.800M12.4 3.600l-8.8 8.8"/></symbol>
+    <symbol id="icon-minimize" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 16 16"><path d="m4.6 3 7.8 5-7.8 5Z"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 16 16"><rect x="5.6" y="5.6" width="8" height="8" rx="1.8"/><path d="M3.4 10.400a1.4 1.4 0 0 1-1-1.400V3.800a1.4 1.4 0 0 1 1.4-1.400H9a1.4 1.4 0 0 1 1.4 1"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 16 16"><path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.700M13.4 2v3h-3"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 16 16"><path d="M1.8 12V4.200c0-.7.5-1.2 1.2-1.200h2.800l1.6 1.800H13c.7 0 1.2.5 1.2 1.200v6c0 .7-.5 1.2-1.2 1.200H3c-.7 0-1.2-.5-1.2-1.200Z"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="6.6" rx="1.6"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></symbol>
+    <symbol id="icon-screen" viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="8.6" rx="1.6"/><path d="M5.6 13.800h4.8"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 16 16"><path d="M6.6 3H4.200C3.5 3 3 3.5 3 4.200v7.600c0 .7.5 1.2 1.2 1.200h7.600c.7 0 1.2-.5 1.2-1.200V9.400M9.6 2.600h3.800v3.800M13.2 2.8 7.6 8.4"/></symbol>
+    <symbol id="icon-api" viewBox="0 0 16 16"><path d="M5.4 3.8 1.8 8l3.6 4.200M10.6 3.8 14.2 8l-3.6 4.2"/></symbol>
+    <symbol id="icon-grip" viewBox="0 0 16 16"><path d="M5.5 3.500h.01M10.5 3.500h.01M5.5 8h.01M10.5 8h.01M5.5 12.500h.01M10.5 12.500h.01"/></symbol>
+  </svg>
+
+  <div class="window">
+    <nav class="sidebar" aria-label="Settings">
+      <div class="brand" data-tauri-drag-region>
+        <span class="orb" aria-hidden="true">
+          <span class="halo"></span>
+          <span class="petals"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></span>
+          <span class="core"></span>
+          <svg class="face" viewBox="0 0 54 54"><rect class="eye" x="20.8" y="23.3" width="4" height="7.4" rx="2"/><rect class="eye" x="29.2" y="23.3" width="4" height="7.4" rx="2"/></svg>
+        </span>
+        Aya
+      </div>
+      <button type="button" data-page="ai"><svg class="icon"><use href="#icon-ai"/></svg>AI</button>
+      <button type="button" data-page="voice"><svg class="icon"><use href="#icon-voice"/></svg>Voice</button>
+      <button type="button" data-page="control"><svg class="icon"><use href="#icon-control"/></svg>Control</button>
+      <button type="button" data-page="memory"><svg class="icon"><use href="#icon-memory"/></svg>Memory</button>
+      <button type="button" data-page="connect"><svg class="icon"><use href="#icon-connect"/></svg>Connect</button>
+      <button type="button" data-page="general"><svg class="icon"><use href="#icon-general"/></svg>General</button>
+    </nav>
+
+    <main class="content">
+      <header class="titlebar" data-tauri-drag-region>
+        <button type="button" class="quiet-icon" id="minimizeButton" aria-label="Minimise"><svg class="icon"><use href="#icon-minimize"/></svg></button>
+        <button type="button" class="quiet-icon" id="closeButton" aria-label="Close"><svg class="icon"><use href="#icon-close"/></svg></button>
+      </header>
+
+      <section class="page" id="page-ai" hidden>
+        <h1><span>AI.</span> Who answers when you talk to Aya</h1>
+        <h2 id="defaultAiTitle">Default AI</h2>
+        <div class="choices" id="brainList" role="radiogroup" aria-labelledby="defaultAiTitle"></div>
+        <h2 id="brainName"></h2>
+        <div class="row" id="modelRow">
+          <div><b id="modelLabel">Model</b><small>Fast models feel best for talking</small></div>
+          <select id="modelSelect" data-search aria-labelledby="modelLabel"></select>
+        </div>
+        <div class="row" id="effortRow">
+          <div><b id="effortLabel">Thinking</b><small>More thinking is slower</small></div>
+          <div class="segments" id="effortSegments" role="radiogroup" aria-labelledby="effortLabel">
+            <label><input type="radio" name="effort" value="low">Low</label>
+            <label><input type="radio" name="effort" value="medium">Medium</label>
+            <label><input type="radio" name="effort" value="high">High</label>
+          </div>
+        </div>
+        <label class="row">
+          <div><b>Switch when a limit is reached</b><small>Aya moves to the next AI in the list</small></div>
+          <input type="checkbox" class="toggle" data-setting="switchOnLimit">
+        </label>
+        <div class="page-actions">
+          <button type="button" class="button" id="addApiButton"><svg class="icon"><use href="#icon-plus"/></svg>Add an API</button>
+          <small>Any OpenAI-compatible address, with your key</small>
+        </div>
+      </section>
+
+      <section class="page" id="page-voice" hidden>
+        <h1><span>Voice.</span> How you and Aya talk</h1>
+        <div class="row">
+          <div><b>Talk</b><small>Twice to start, once to wake her, hold to speak</small></div>
+          <span class="mono">Right Ctrl</span>
+        </div>
+        <div class="row">
+          <div><b id="restLabel">Rest after silence</b><small>The microphone closes</small></div>
+          <select data-setting="idleAfterSeconds" aria-labelledby="restLabel">
+            <option value="5">5 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="15">15 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+          </select>
+        </div>
+        <label class="row">
+          <div><b>Speak answers aloud</b><small>With your first working voice below</small></div>
+          <input type="checkbox" class="toggle" data-setting="speakReplies">
+        </label>
+        <label class="row">
+          <div><b>Sounds</b><small>Soft notes for start, done and rest</small></div>
+          <input type="checkbox" class="toggle" data-setting="sounds">
+        </label>
+        <div class="list-title">
+          <h2>Voices</h2>
+          <small>The next takes over when one runs out</small>
+          <button type="button" class="button" id="addVoiceButton"><svg class="icon"><use href="#icon-plus"/></svg>Add voice</button>
+        </div>
+        <ol class="voices" id="voiceList"></ol>
+        <div class="voice offline">
+          <span></span>
+          <svg class="icon logo"><use href="#icon-screen"/></svg>
+          <b>Kokoro</b>
+          <small class="voice-note" id="kokoroNote"></small>
+          <button type="button" class="button small" id="installKokoro">Install</button>
+          <select class="plain" id="kokoroSelect" aria-label="Kokoro voice" hidden></select>
+          <button type="button" class="quiet-icon" id="kokoroPlay" aria-label="Hear Kokoro" hidden><svg class="icon"><use href="#icon-play"/></svg></button>
+          <span class="mono usage" id="kokoroUsage" hidden>offline, no limit</span>
+          <button type="button" class="quiet-icon remove" id="removeKokoro" aria-label="Remove Kokoro from this PC" hidden><svg class="icon"><use href="#icon-close"/></svg></button>
+        </div>
+        <div class="voice offline">
+          <span></span>
+          <svg class="icon logo"><use href="#icon-screen"/></svg>
+          <b>Windows</b>
+          <select class="plain" id="windowsSelect" aria-label="Windows voice"></select>
+          <button type="button" class="quiet-icon" id="windowsPlay" aria-label="Hear the Windows voice"><svg class="icon"><use href="#icon-play"/></svg></button>
+          <span class="mono usage">offline, always here</span>
+        </div>
+        <label class="row">
+          <div><b>Stay free</b><small>Aya stops at 90% of each free limit</small></div>
+          <input type="checkbox" class="toggle" data-setting="stayFree">
+        </label>
+      </section>
+
+      <section class="page" id="page-control" hidden>
+        <h1><span>Control.</span> What Aya may do on this PC</h1>
+        <h2 id="accessTitle">Access level</h2>
+        <div class="choices tall" role="radiogroup" aria-labelledby="accessTitle">
+          <label class="choice"><input type="radio" name="access" value="ask"><span><b>Ask first</b><small>Asks before every action</small></span></label>
+          <label class="choice"><input type="radio" name="access" value="auto"><span><b>Auto</b><small>Works by herself, inside Aya's own tools</small></span></label>
+          <label class="choice"><input type="radio" name="access" value="full"><span><b>Full access</b><small>No limits, also files and commands. Also called YOLO</small></span></label>
+        </div>
+        <div class="row">
+          <div><b>Always ask before</b><small>Sending, deleting and paying</small></div>
+          <span class="mono locked">always on<svg class="icon"><use href="#icon-lock"/></svg></span>
+        </div>
+        <label class="row">
+          <div><b>Stop when I move the mouse</b><small>You take over at once</small></div>
+          <input type="checkbox" class="toggle" data-setting="stopOnMouseMove">
+        </label>
+      </section>
+
+      <section class="page" id="page-memory" hidden>
+        <h1><span>Memory.</span> What Aya knows about you</h1>
+        <label class="row">
+          <div><b>Learn as we talk</b><small>Never passwords, keys or card numbers</small></div>
+          <input type="checkbox" class="toggle" data-setting="learn">
+        </label>
+        <div class="facts" id="factList"></div>
+        <h2 id="personalityTitle">Personality</h2>
+        <textarea id="personalityText" aria-labelledby="personalityTitle" spellcheck="false"></textarea>
+        <div class="page-actions">
+          <button type="button" class="button" id="openMemoryButton"><svg class="icon"><use href="#icon-folder"/></svg>Open memory folder</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-connect" hidden>
+        <h1><span>Connect.</span> Use Aya from VS Code or any AI</h1>
+        <div class="field-title"><h2>Aya's MCP address</h2><small>Gives an AI her memory and PC control</small></div>
+        <div class="copy-field">
+          <output class="mono" id="mcpAddress"></output>
+          <button type="button" class="quiet-icon" id="copyAddress" aria-label="Copy the address"><svg class="icon"><use href="#icon-copy"/></svg></button>
+        </div>
+        <div class="field-title"><h2>Key</h2><small>Only AIs with this key can connect</small></div>
+        <div class="copy-field">
+          <output class="mono" id="mcpKey"></output>
+          <button type="button" class="quiet-icon" id="newKey" aria-label="Make a new key"><svg class="icon"><use href="#icon-refresh"/></svg></button>
+          <button type="button" class="quiet-icon" id="copyKey" aria-label="Copy the key"><svg class="icon"><use href="#icon-copy"/></svg></button>
+        </div>
+        <div class="page-actions start">
+          <button type="button" class="button" id="copyVsCode"><svg class="icon"><use href="#icon-copy"/></svg>Copy setup for VS Code</button>
+          <button type="button" class="button" id="copyOthers"><svg class="icon"><use href="#icon-copy"/></svg>Copy setup for other AIs</button>
+        </div>
+        <div class="client client-head"><h2>Connected AIs</h2><span class="mono">memory</span><span class="mono">control</span></div>
+        <div id="clientList"></div>
+      </section>
+
+      <section class="page" id="page-general" hidden>
+        <h1><span>General.</span> The small things</h1>
+        <label class="row">
+          <div><b>Start with Windows</b></div>
+          <input type="checkbox" class="toggle" id="autostartToggle">
+        </label>
+        <label class="row">
+          <div><b>Show the AI logo when it changes</b><small>For about 2 seconds</small></div>
+          <input type="checkbox" class="toggle" data-setting="showLogo">
+        </label>
+        <div class="row">
+          <div><b id="followUpLabel">Keep the same conversation for</b><small>After that Aya starts fresh</small></div>
+          <select data-setting="followUpMinutes" aria-labelledby="followUpLabel">
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="480">8 hours</option>
+          </select>
+        </div>
+        <div class="row">
+          <div><b>Work folder</b><small class="path" id="workFolder"></small></div>
+          <button type="button" class="button" id="changeFolder"><svg class="icon"><use href="#icon-folder"/></svg>Change</button>
+        </div>
+        <div class="row">
+          <div><b id="freeModelLabel">Free the voice model</b><small>Uses about 740 MB while loaded</small></div>
+          <select data-setting="freeModelMinutes" aria-labelledby="freeModelLabel">
+            <option value="1">After 1 minute</option>
+            <option value="5">After 5 minutes</option>
+            <option value="30">After 30 minutes</option>
+            <option value="0">Never</option>
+          </select>
+        </div>
+        <div class="about">
+          <p><b id="versionText">Aya by white-box-io</b><small>Free software under the AGPL 3.0, without warranty. Island idea from Coucou by Louis Raillé.</small></p>
+          <button type="button" class="button" id="sourceButton"><svg class="icon"><use href="#icon-link"/></svg>Source code</button>
+        </div>
+      </section>
+    </main>
+    <output class="toast" id="toast" role="status"></output>
+  </div>
+
+  <dialog id="voiceDialog" closedby="any" aria-labelledby="voiceDialogTitle">
+    <form method="dialog" id="voiceForm" autocomplete="off">
+      <h1 id="voiceDialogTitle"><span>New voice.</span> With your own key</h1>
+      <div class="segments wide" role="radiogroup" aria-label="Service">
+        <label><input type="radio" name="service" value="elevenlabs" checked><img src="logos/elevenlabs.svg" alt="">ElevenLabs</label>
+        <label><input type="radio" name="service" value="google"><img src="logos/googlecloud.svg" alt="">Google Cloud</label>
+        <label><input type="radio" name="service" value="azure"><img src="logos/azure.svg" alt="">Azure</label>
+      </div>
+      <label class="field">Name<input name="name" maxlength="30" value="personal" spellcheck="false"></label>
+      <label class="field" id="regionField" hidden>Region<input name="region" maxlength="30" placeholder="centralindia" spellcheck="false"></label>
+      <div class="field"><span class="field-title"><label for="voiceKey">Key</label><button type="button" class="text-link" id="getKeyLink">Get a key<svg class="icon"><use href="#icon-link"/></svg></button></span>
+        <input id="voiceKey" type="password" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><span id="voiceChoiceLabel">Voice</span><select name="voice" data-search aria-labelledby="voiceChoiceLabel" disabled></select></div>
+      <p class="notice" id="googleNotice" hidden>Google needs billing turned on, and charges after 1 million characters a month. Aya stops at 900,000, but cannot see other apps using this key.</p>
+      <p class="problem" id="voiceProblem" role="alert" hidden></p>
+      <footer>
+        <small>Saved in Windows Credential Manager</small>
+        <button type="button" class="button" id="testVoice" disabled><svg class="icon"><use href="#icon-play"/></svg>Test</button>
+        <button type="submit" class="button ink" id="saveVoice" value="add" disabled>Add</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="apiDialog" closedby="any" aria-labelledby="apiDialogTitle">
+    <form method="dialog" id="apiForm" autocomplete="off">
+      <h1 id="apiDialogTitle"><span>New API.</span> Any OpenAI-compatible service</h1>
+      <label class="field">Name<input name="name" maxlength="30" placeholder="OpenRouter" spellcheck="false"></label>
+      <label class="field">Address<input name="url" type="url" placeholder="https://openrouter.ai/api/v1" spellcheck="false"></label>
+      <label class="field">Key<input name="key" type="password" autocomplete="off" spellcheck="false"></label>
+      <div class="field"><span id="apiModelLabel">Model</span><select name="model" data-search aria-labelledby="apiModelLabel" disabled></select></div>
+      <p class="problem" id="apiProblem" role="alert" hidden></p>
+      <footer>
+        <small>Saved in Windows Credential Manager</small>
+        <button type="button" class="button" id="testApi">Test</button>
+        <button type="submit" class="button ink" id="saveApi" value="add" disabled>Add</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <template id="pickerTemplate">
+    <div class="picker">
+      <button type="button" class="picker-button" aria-haspopup="listbox"><span></span><svg class="icon"><use href="#icon-down"/></svg></button>
+      <div class="picker-panel" popover>
+        <div class="picker-search"><svg class="icon"><use href="#icon-search"/></svg><input type="text" role="combobox" aria-label="Search" aria-expanded="true" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"></div>
+        <ul role="listbox"></ul>
+        <p hidden>Nothing found</p>
+      </div>
+    </div>
+  </template>
+
+  <template id="pickerOptionTemplate">
+    <li role="option"><b></b><small></small></li>
+  </template>
+
+  <template id="brainTemplate">
+    <label class="choice brain">
+      <input type="radio" name="brain">
+      <img class="logo" alt=""><svg class="icon logo" hidden><use href="#icon-api"/></svg>
+      <b></b><span class="model"></span><span class="mono state"></span>
+      <button type="button" class="quiet-icon remove" aria-label="Remove this API"><svg class="icon"><use href="#icon-close"/></svg></button>
+    </label>
+  </template>
+
+  <template id="voiceTemplate">
+    <li class="voice">
+      <button type="button" class="grip" aria-label="Move: drag, or use the arrow keys"><svg class="icon"><use href="#icon-grip"/></svg></button>
+      <img class="logo" alt="">
+      <span class="voice-name"><b></b><small></small></span>
+      <select class="plain" aria-label="Voice"></select>
+      <button type="button" class="quiet-icon play" aria-label="Hear this voice"><svg class="icon"><use href="#icon-play"/></svg></button>
+      <span class="usage"><span class="mono"></span><meter min="0"></meter></span>
+      <button type="button" class="quiet-icon remove" aria-label="Remove this voice"><svg class="icon"><use href="#icon-close"/></svg></button>
+    </li>
+  </template>
+
+  <template id="factTemplate">
+    <p class="fact"><span></span><button type="button" class="quiet-icon" aria-label="Forget this"><svg class="icon"><use href="#icon-close"/></svg></button></p>
+  </template>
+
+  <template id="clientTemplate">
+    <div class="client">
+      <span class="client-name"><img class="logo" alt=""><svg class="icon logo" hidden><use href="#icon-connect"/></svg><b></b></span>
+      <input type="checkbox" class="toggle memory"><input type="checkbox" class="toggle control">
+    </div>
+  </template>
+
+  <script src="voices.js"></script>
+  <script type="module" src="settings/main.js"></script>
+</body>
+</html>

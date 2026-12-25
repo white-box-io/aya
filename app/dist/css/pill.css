@@ -1,0 +1,175 @@
+@property --press {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The pill holds only text and buttons: one line of status, the ask box, or a card.
+   Its glass body is drawn by Windows underneath (src-tauri/src/glass.rs). */
+.pill {
+  position: relative;
+  min-width: 96px;
+  max-width: 340px;
+  border-radius: 18px;
+  color: var(--text);
+}
+
+.pill:has(.card:not([hidden])) { border-radius: 22px; }
+
+/* Light inside the glass: her glow falls on it from above, and a press lights it from the finger. */
+.pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle 90px at var(--press-x, 50%) var(--press-y, 50%), rgba(255, 255, 255, var(--press, 0)), transparent),
+    radial-gradient(ellipse 84px 30px at 50% 0, rgba(var(--glow), 0.3), transparent);
+  pointer-events: none;
+  transition: --press 0.45s ease-out;
+}
+
+.pill:active::before {
+  --press: 0.4;
+  transition-duration: 0.08s;
+}
+
+.pill > * { position: relative; }
+
+/* Without the Windows glass. */
+.pill.solid { background: var(--solid); }
+
+@media (prefers-reduced-transparency: reduce) {
+  .pill { background: var(--solid); }
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 5px 0 16px;
+}
+
+/* Above a card the corners are wider, so the button needs the same room on every side. */
+.status-row:not([hidden]):has(~ .card:not([hidden])) { height: 46px; padding-right: 10px; }
+
+.status-row:has(.stop[hidden]) { padding-right: 16px; }
+
+.status {
+  overflow: hidden;
+  max-width: 270px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A remembered fact is shown whole, on as many lines as it needs. */
+.status-row.note { height: auto; min-height: 36px; padding-block: 9px; }
+.status-row.note .status { white-space: normal; text-wrap: balance; line-height: 1.4; }
+
+/* The AI that just took over. Black logos turn white on dark glass. */
+.brain-logo { flex: none; width: 16px; height: 16px; margin-right: -2px; }
+.brain-logo:not([hidden]) + .status { flex: 1; }
+:root[data-glass="dark"] .brain-logo:is([src*="openai"], [src*="opencode"]) { filter: invert(1); }
+
+.status.quiet { color: var(--text-muted); }
+
+.status.swap { animation: rise 0.22s var(--ease-soft); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+
+.round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--button);
+  cursor: pointer;
+  transition: transform 0.5s var(--jelly);
+}
+
+.round:hover { transform: scale(1.06); }
+.round:active { transform: scale(0.86); }
+
+.stop i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2.5px;
+  background: var(--button-text);
+}
+
+.mic svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--button-text);
+}
+
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 300px;
+  height: 36px;
+  padding: 0 5px 0 16px;
+}
+
+.ask input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ask input::placeholder { color: var(--text-muted); }
+
+.card { width: 300px; padding: 13px 16px; cursor: default; }
+.card[data-kind="request"] .card-text { color: var(--text-muted); font-style: italic; }
+.card[data-kind="notice"] .card-text { color: var(--text-muted); }
+.card[data-kind="answer"], .card[data-kind="error"], .card[data-kind="notice"] { cursor: pointer; }
+.status-row:not([hidden]) ~ .card { border-top: 1px solid var(--divider); }
+
+.card-text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.42;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  user-select: text;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  height: 26px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--button-quiet);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.5s var(--jelly), background 0.15s ease;
+}
+
+.chip:hover { background: var(--button-quiet-hover); }
+.chip.primary { background: var(--button); color: var(--button-text); }
+.chip:active { transform: scale(1.04, 0.9); }

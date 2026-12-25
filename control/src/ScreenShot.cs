@@ -23,7 +23,7 @@ public static class ScreenShot
     public static ShotResult CaptureWindow(IntPtr windowHandle, string title, string? outputPath, ShotOptions options)
     {
         var timer = Stopwatch.StartNew();
-        if (IsIconic(windowHandle)) throw new InvalidOperationException($"'{title}' is minimized. Restore it first.");
+        if (IsIconic(windowHandle)) throw new InvalidOperationException($"'{title}' is minimized. Call pc.focus with its title first: that opens it.");
         var (bitmap, method) = WithPhysicalPixels(() => GrabWindow(windowHandle));
         using (bitmap) return Save(bitmap, title, method, outputPath, options, timer);
     }
@@ -31,7 +31,7 @@ public static class ScreenShot
     // The window's pixels in memory, with where they sit on screen, for OCR. Nothing is saved.
     public static (Bitmap bitmap, Rectangle screenBounds) GrabWindowPixels(IntPtr windowHandle, string title)
     {
-        if (IsIconic(windowHandle)) throw new InvalidOperationException($"'{title}' is minimized. Restore it first.");
+        if (IsIconic(windowHandle)) throw new InvalidOperationException($"'{title}' is minimized. Call pc.focus with its title first: that opens it.");
         return WithPhysicalPixels(() => (GrabWindow(windowHandle).bitmap, VisibleBounds(windowHandle)));
     }
 

@@ -157,13 +157,79 @@ public class ScreenMap
 
     private const int InvokePatternId = 10000;
     private const int ValuePatternId = 10002;
+    private const int ExpandCollapsePatternId = 10005;
+    private const int SelectionItemPatternId = 10010;
+    private const int TextPatternId = 10014;
+    private const int TogglePatternId = 10015;
+    private const int ScrollItemPatternId = 10017;
 
     // Patterns are read from the native element: FlaUI's pattern lookup depends on cached availability flags.
     public bool TryInvoke(int id)
     {
-        var pattern = GetPattern<IUIAutomationInvokePattern>(GetElement(id), InvokePatternId);
-        pattern?.Invoke();
+        var element = GetElement(id);
+        if (GetPattern<IUIAutomationInvokePattern>(element, InvokePatternId) is { } button) button.Invoke();
+        else if (GetPattern<IUIAutomationTogglePattern>(element, TogglePatternId) is { } checkBox) checkBox.Toggle();
+        else if (GetPattern<IUIAutomationSelectionItemPattern>(element, SelectionItemPatternId) is { } choice) choice.Select();
+        else if (GetPattern<IUIAutomationExpandCollapsePattern>(element, ExpandCollapsePatternId) is { } menu) OpenOrClose(menu);
+        else return false;
+        return true;
+    }
+
+    private static void OpenOrClose(IUIAutomationExpandCollapsePattern menu)
+    {
+        if (menu.CurrentExpandCollapseState == Interop.UIAutomationClient.ExpandCollapseState.ExpandCollapseState_Expanded) menu.Collapse();
+        else menu.Expand();
+    }
+
+    public bool TryScrollTo(int id)
+    {
+        var pattern = GetPattern<IUIAutomationScrollItemPattern>(GetElement(id), ScrollItemPatternId);
+        pattern?.ScrollIntoView();
         return pattern != null;
+    }
+
+    public int[] BoxOf(int id)
+    {
+        try
+        {
+            return ToBox(NativeElement(GetElement(id)).CurrentBoundingRectangle);
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            throw new InvalidOperationException($"Element {id} is gone. Call map again.");
+        }
+    }
+
+    // Everything that matches, also what must be scrolled to. Earlier ids stay valid.
+    public List<MapEntry> Search(string titlePart, string text, string role)
+    {
+        const int mostMatches = 40;
+        var window = FindWindow(titlePart);
+        AutomationElement[] elements;
+        using (CreateCacheRequest().Activate()) elements = window.FindAllDescendants();
+        var matches = new List<MapEntry>();
+        foreach (var element in elements)
+        {
+            if (matches.Count >= mostMatches) break;
+            var native = NativeElement(element);
+            if (!(native.CachedName ?? "").Contains(text, StringComparison.OrdinalIgnoreCase)) continue;
+            var entry = ToEntry(element);
+            if (role != "" && !entry.Role.Equals(role, StringComparison.OrdinalIgnoreCase)) continue;
+            elementsById[entry.Id] = element;
+            namesById[entry.Id] = entry.Name;
+            matches.Add(entry);
+        }
+        return matches;
+    }
+
+    // The whole text of the page or document, also the part below the screen.
+    public string PageText(string titlePart, int maxLetters)
+    {
+        var documents = FindWindow(titlePart).FindAllDescendants(condition => condition.ByControlType(ControlType.Document));
+        var texts = documents
+            .Where(document => NativeElement(document).CurrentIsOffscreen == 0)
+            .Select(document => GetPattern<IUIAutomationTextPattern>(document, TextPatternId)?.DocumentRange.GetText(maxLetters) ?? "");
+        return texts.MaxBy(text => text.Length) ?? "";
     }
 
     public bool TrySetValue(int id, string text)
@@ -191,11 +257,6 @@ public class ScreenMap
     }
 
     public string GetName(int id) => namesById.GetValueOrDefault(id, "");
-
-    public void FocusWindow(string titlePart)
-    {
-        FindWindow(titlePart).Focus();
-    }
 
     private static Dictionary<string, MapEntry> ToSnapshot(List<MapEntry> entries)
     {

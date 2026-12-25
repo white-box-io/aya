@@ -42,7 +42,7 @@ const invoke = async (name, input) => {
   }
   if (name === "brain_ask") asked.push(input.prompt);
   if (name === "aya_settings") {
-    return { idleAfterSeconds: 8, stopOnMouseMove: true, speakReplies: true, voices: [ACCOUNT], voiceId: 3, stayFree: true, sounds: true, freeModelMinutes: 5, showLogo: true };
+    return { idleAfterSeconds: 8, speakReplies: true, voices: [ACCOUNT], voiceId: 3, stayFree: true, sounds: true, freeModelMinutes: 5, showLogo: true };
   }
 };
 const page = {
@@ -129,6 +129,5 @@ voice("final", { text: "show me the volume" });
 const host = (message) => handlers["host-message"]({ payload: JSON.stringify(message) });
 host({ type: "start" });
 host({ type: "guiding", box: [1, 2, 3, 4], text: "Click here", seconds: 30 });
-key("mouse");
-assert.equal(vm.runInNewContext("state.pending", page), 1, "moving the mouse does not stop a guide");
+assert.equal(vm.runInNewContext("state.pending", page), 1, "a guide keeps the request open");
 console.log("listening flow: all passed");

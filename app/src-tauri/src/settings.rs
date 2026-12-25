@@ -42,8 +42,6 @@ pub struct Settings {
     pub stay_free: bool,
     /// Free the speech model after this many quiet minutes; 0 keeps it loaded.
     pub free_model_minutes: u64,
-    /// Moving the mouse during a run stops it, so the user can take control back.
-    pub stop_on_mouse_move: bool,
     /// Save lasting facts about the user while talking.
     pub learn: bool,
     /// Show which AI took over when it changes.
@@ -108,7 +106,6 @@ impl Default for Settings {
             windows_voice: String::new(),
             stay_free: true,
             free_model_minutes: 5,
-            stop_on_mouse_move: true,
             learn: true,
             show_logo: true,
             clients: HashMap::new(),

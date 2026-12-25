@@ -56,7 +56,7 @@
   <tr><td align="center">"What do you know about me?"</td><td align="center">tells you, and forgets what you ask her to</td></tr>
 </table>
 
-<p align="center">Press <b>Esc twice</b> to stop her. Moving the mouse while she works stops her too.</p>
+<p align="center">Keep working while she does. She has her own cursor, and waits when you are typing.<br>Press <b>Esc twice</b> to stop her.</p>
 
 <br>
 

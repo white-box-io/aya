@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 namespace PcControl;
 
 // Real mouse input through SendInput, in physical screen pixels (the host is per-monitor DPI aware).
-// SendInput marks every event as injected, so Aya's "move the mouse to take over" watch ignores it.
 public static class MouseInput
 {
     public static void MoveTo(int x, int y)

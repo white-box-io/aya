@@ -13,8 +13,20 @@ public class ScriptRunner
         pc.waitForChange(windowTitle, ms = 5000)  -> the first non-empty diff (woken by UI events, not polling), throws on timeout
         pc.find(entries, role, namePart)          -> first matching entry (role exact, name contains, case-insensitive)
         pc.waitFor(check, ms = 5000)              -> repeats check() until truthy, throws on timeout
-        pc.focus(windowTitle)
-        pc.invoke(id)                             -> click or invoke the element
+        pc.focus(windowTitle)                     -> bring a window to the front, also when minimized; throws if it cannot
+        pc.invoke(id)                             -> press, tick, select or open the element
+        pc.search(windowTitle, text, role = "")   -> entries whose name contains text, also below the visible part of the page
+        pc.scrollTo(id)                           -> bring that element into view; returns its new box
+        pc.pageText(windowTitle, maxLetters = 20000) -> the whole text of a web page or document, also the part off screen
+        Browser:
+        pc.openPage(url)                          -> opens the address in a new tab of the user's browser, waits until it has
+                                                  loaded and returns the window title to use for the next calls
+        pc.goTo(windowTitle, url)                 -> the same in the current tab
+        pc.openLink(windowTitle, id)              -> clicks a link and returns the title of the page it opened. That is proof it
+                                                  worked (a YouTube video then plays by itself), so no further check is needed
+        pc.tabs(windowTitle)                      -> the open tabs as entries; pc.invoke(id) switches to one
+        pc.browser(action, windowTitle)           -> back | forward | reload | newTab | closeTab | reopenTab | nextTab |
+                                                  find | history | downloads | fullScreen | zoomIn | zoomOut
         pc.setValue(id, text)                     -> fill a text field
         pc.type(text)                             -> keyboard text into the focused element
         pc.key("Enter")                           -> one key (VirtualKeyShort names: ENTER, TAB, ESCAPE, ...)
@@ -32,7 +44,14 @@ public class ScriptRunner
                                                   Use when the user asks to be shown or guided; let them click. One at a time.
                                                   Returns at once; the box closes when the user clicks it.
         pc.clearHighlight()
-        pc.launch(pathOrExe)
+        pc.launch(pathOrExe)                      -> also Windows settings pages: "ms-settings:display", "ms-settings:bluetooth",
+                                                  "ms-settings:network-wifi", "ms-settings:sound", "ms-settings:windowsupdate"
+        Files, without clicking through Explorer. A folder is a full path or Downloads, Desktop, Documents, Pictures, Music, Videos:
+        pc.files(folder, most = 50)               -> [{path, name, bytes, changed, isFolder}], newest first
+        pc.moveFiles(paths, folder)               -> the new paths; never overwrites. pc.copyFiles is the same but keeps the originals
+        pc.openFolder(folder)
+        Keys that work anywhere: pc.key("VOLUME_UP"), VOLUME_DOWN, VOLUME_MUTE, MEDIA_PLAY_PAUSE, MEDIA_NEXT_TRACK;
+        pc.keys("Win+D") shows the desktop, "Win+L" locks, "Alt+F4" closes the window in front.
         pc.screenshot(windowTitle, {maxSide: 1600, format: "png"}) -> {path, width, height, bytes, method}: a picture of one
                                                   window (others on top are left out), saved to a temp file kept 10 minutes.
                                                   Only when the text map is not enough (layout, colors, images).
@@ -40,11 +59,28 @@ public class ScriptRunner
         pc.sleep(ms)
         pc.confirm(message, seconds = 60)         -> true only if the user approves in Aya. Use before send, delete, pay.
         Batch many steps in one script. Loops and conditions are allowed. Time limit 60 s.
-        The user can stop a run at any time (Esc twice, Stop, or moving the mouse); the script then ends with "Stopped from Aya".
+        The user can stop a run at any time (Esc twice or Stop); the script then ends with "Stopped from Aya".
+        The user keeps working while you do, and you have your own cursor. pc.invoke and pc.setValue never disturb them.
+        In browsers, VS Code and other Chromium apps, pc.click, pc.scroll and then pc.type and pc.key also work in the
+        background: click the text field first, then type. Everything else borrows the real mouse or keyboard and waits for a
+        pause of the user. Outside a clicked page, call pc.focus(title) before pc.type, pc.key or pc.keys.
+        A minimized window opens by itself when you read it. To search a site, open its result address directly, for example
+        pc.openPage("https://www.youtube.com/results?search_query=" + encodeURIComponent(words)).
+        A window's title changes with its page, so use a lasting part such as "Google Chrome", or look it up in pc.windows().
+        Only pc and plain JavaScript exist here: no setTimeout, browser, document or window. Calls are not async.
+        Be quick: do the whole task in one script, and wait with pc.waitFor or pc.waitForChange, not with a long pc.sleep.
+        Example, "find lo-fi music on YouTube and play it":
+          const page = pc.openPage("https://www.youtube.com/results?search_query=" + encodeURIComponent("lo-fi music"));
+          const video = pc.waitFor(() => pc.search(page, "lo-fi", "Hyperlink").find(link => link.box[2] > 100), 8000);
+          return pc.openLink(page, video.id);
+        Example, "find me some lo-fi music on YouTube" (only find): the same openPage, then return pc.pageText(page, 3000);
+        Example, "move my last four downloaded images to Pictures":
+          const images = pc.files("Downloads").filter(file => /\.(png|jpe?g|webp|gif)$/i.test(file.name)).slice(0, 4);
+          return pc.moveFiles(images.map(file => file.path), "Pictures");
         Tips: map once, pick ids with pc.find, act, then use waitForChange or one more map to check the result.
         Order of choice: pc.invoke / pc.setValue by id, then keys, then pc.clickBox on a map box, then pc.read + pc.clickBox.
         Browsers (Chrome, Edge, Firefox) and VS Code expose their page and editor through map: links, buttons, inputs, tabs.
-        Browser: pc.keys("Ctrl+L") then pc.type(url) and pc.key("ENTER") to open a page. VS Code: pc.keys("Ctrl+Shift+P") for any command.
+        VS Code: pc.keys("Ctrl+Shift+P") for any command.
         """;
 
     private const string Prelude = """
@@ -54,6 +90,29 @@ public class ScriptRunner
           diff: (windowTitle, maxEntries = 200) => JSON.parse(_pc.diff(windowTitle, maxEntries)),
           focus: (windowTitle) => _pc.focus(windowTitle),
           invoke: (id) => _pc.invoke(id),
+          search: (windowTitle, text, role = '') => JSON.parse(_pc.search(windowTitle, text, role)),
+          scrollTo: (id) => { _pc.scrollTo(id); return JSON.parse(_pc.boxOf(id)); },
+          pageText: (windowTitle, maxLetters = 20000) => _pc.pageText(windowTitle, maxLetters),
+          openLink: (windowTitle, id) => _pc.openLink(windowTitle, id),
+          openPage: (url) => { _pc.openPage(url); return _pc.waitForPage(url); },
+          goTo: (windowTitle, url) => {
+            _pc.focus(windowTitle);
+            _pc.keys('Ctrl+L');
+            _pc.typeText(url);
+            _pc.key('ENTER');
+            return _pc.waitForPage(url);
+          },
+          tabs: (windowTitle) => JSON.parse(_pc.search(windowTitle, '', 'TabItem')),
+          browser: (action, windowTitle) => {
+            const shortcuts = {
+              back: 'Alt+LEFT', forward: 'Alt+RIGHT', reload: 'F5', newTab: 'Ctrl+T', closeTab: 'Ctrl+W', reopenTab: 'Ctrl+Shift+T',
+              nextTab: 'Ctrl+TAB', find: 'Ctrl+F', history: 'Ctrl+H', downloads: 'Ctrl+J', fullScreen: 'F11',
+              zoomIn: 'Ctrl+OEM_PLUS', zoomOut: 'Ctrl+OEM_MINUS',
+            };
+            if (!shortcuts[action]) throw new Error(`Unknown action ${action}. Use ${Object.keys(shortcuts).join(', ')}.`);
+            _pc.focus(windowTitle);
+            _pc.keys(shortcuts[action]);
+          },
           setValue: (id, text) => _pc.setValue(id, text),
           type: (text) => _pc.typeText(text),
           key: (keyName) => _pc.key(keyName),
@@ -78,6 +137,10 @@ public class ScriptRunner
             return undefined;
           },
           launch: (path) => _pc.launch(path),
+          files: (folder, most = 50) => JSON.parse(_pc.files(folder, most)),
+          moveFiles: (paths, folder) => JSON.parse(_pc.moveFiles(paths, folder)),
+          copyFiles: (paths, folder) => JSON.parse(_pc.copyFiles(paths, folder)),
+          openFolder: (folder) => _pc.openFolder(folder),
           screenshot: (windowTitle, options = {}) =>
             JSON.parse(_pc.screenshot(windowTitle, options.maxSide ?? 1600, options.format ?? 'png')),
           screenshotScreen: (options = {}) =>
@@ -135,11 +198,13 @@ public class ScriptRunner
         try
         {
             var result = Execute(script);
+            pcApi.EndRun();
             notchLink.FinishRun(true, "Done");
             return result;
         }
         catch (Exception error)
         {
+            pcApi.EndRun();
             notchLink.FinishRun(false, error.Message);
             throw;
         }
@@ -153,7 +218,10 @@ public class ScriptRunner
             .LimitRecursion(200));
         engine.SetValue("_pc", pcApi);
         engine.Execute(Prelude);
-        var result = engine.Evaluate($"JSON.stringify((() => {{ {script}\n }})())");
+        // Nothing in pc needs await, but models like to write it.
+        var result = script.Contains("await ")
+            ? engine.Evaluate($"(async () => JSON.stringify(await (async () => {{ {script}\n }})()))()").UnwrapIfPromise()
+            : engine.Evaluate($"JSON.stringify((() => {{ {script}\n }})())");
         return result.IsUndefined() ? "" : result.ToString();
     }
 }

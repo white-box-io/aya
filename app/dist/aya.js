@@ -47,7 +47,7 @@ const state = {
   card: null, // { kind: "request" | "answer" | "error" | "notice", text }
 };
 
-let settings = { idleAfterSeconds: 8, speakReplies: false, voices: [], voiceId: 3, stayFree: true, sounds: true, stopOnMouseMove: true, showLogo: true };
+let settings = { idleAfterSeconds: 8, speakReplies: false, voices: [], voiceId: 3, stayFree: true, sounds: true, showLogo: true };
 let hideTimer = null;
 let noticeTimer = null;
 let idleTimer = null;
@@ -55,7 +55,6 @@ let noteTimer = null;
 let openMicrophones = 0;
 let fitFrame = 0;
 let shownGlass = null;
-let watchingMouse = false;
 
 // ---------- drawing ----------
 
@@ -93,7 +92,6 @@ function render() {
   if (stage.classList.contains("shown") && stage.dataset.mode !== mode) wobble();
   stage.dataset.mode = mode;
   if (mode !== "listening") orb.style.setProperty("--level", 0);
-  updateMouseWatch();
 
   const line = state.typing ? "" : statusLine();
   statusRow.hidden = !line;
@@ -216,13 +214,6 @@ function hideNow() {
     stopAmbient();
     invoke("hide_aya");
   }, HIDE_ANIMATION_MS);
-}
-
-function updateMouseWatch() {
-  const on = isWorking() && !state.approval && !state.guiding && settings.stopOnMouseMove !== false;
-  if (on === watchingMouse) return;
-  watchingMouse = on;
-  invoke("watch_mouse", { on });
 }
 
 function showCard(kind, text) {
@@ -601,8 +592,6 @@ listen("hotkey", ({ payload }) => {
     endHold();
   } else if (payload === "stop") {
     if (shouldBeVisible()) onStop();
-  } else if (payload === "mouse") {
-    if (isWorking() && !state.guiding) stopWork("You took over");
   }
 });
 

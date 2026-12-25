@@ -1,12 +1,10 @@
-// Global keys and mouse, read with low-level hooks so nothing is registered or swallowed:
+// Global keys, read with a low-level hook so nothing is registered or swallowed:
 // - Right Ctrl tapped twice: open Aya and start listening, or close her.
 // - Right Ctrl tapped once: listen again after she went idle.
 // - Right Ctrl held: push-to-talk, sent as one request on release.
 // - Esc pressed twice: stop.
-// - Real mouse movement during a run: the user takes control back.
 // Input sent by Aya itself is marked as injected and ignored.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -14,19 +12,14 @@ use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RCONTROL};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, GetMessageW, SetWindowsHookExW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_INJECTED, LLMHF_INJECTED,
-    MSG, MSLLHOOKSTRUCT, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_KEYDOWN, WM_KEYUP, WM_MOUSEMOVE, WM_SYSKEYDOWN,
-    WM_SYSKEYUP,
+    CallNextHookEx, GetMessageW, SetWindowsHookExW, HC_ACTION, KBDLLHOOKSTRUCT, LLKHF_INJECTED,
+    MSG, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 
 const DOUBLE_TAP_WINDOW: Duration = Duration::from_millis(400);
 const LONGEST_TAP: Duration = Duration::from_millis(350);
 // Held this long (with no other key) it is push-to-talk, not a tap or a Ctrl shortcut.
 const HOLD_TO_TALK: Duration = Duration::from_millis(250);
-// A deliberate move, not a nudge of the desk: 140 px from where the mouse was when watching began,
-// and only after a short grace period so the click that started the run does not count.
-const TAKE_OVER_DISTANCE: i32 = 140;
-const TAKE_OVER_GRACE: Duration = Duration::from_millis(1200);
 
 #[derive(Debug, PartialEq)]
 pub enum Hotkey {
@@ -35,7 +28,6 @@ pub enum Hotkey {
     HoldStart,
     HoldEnd,
     Stop,
-    MouseTakeOver,
 }
 
 impl Hotkey {
@@ -46,7 +38,6 @@ impl Hotkey {
             Hotkey::HoldStart => "hold",
             Hotkey::HoldEnd => "release",
             Hotkey::Stop => "stop",
-            Hotkey::MouseTakeOver => "mouse",
         }
     }
 }
@@ -58,8 +49,6 @@ struct KeyState {
     last_right_control_tap: Option<Instant>,
     last_escape: Option<Instant>,
     escape_held: bool,
-    mouse_anchor: Option<(i32, i32)>,
-    watching_since: Option<Instant>,
 }
 
 static STATE: Mutex<KeyState> = Mutex::new(KeyState {
@@ -69,30 +58,16 @@ static STATE: Mutex<KeyState> = Mutex::new(KeyState {
     last_right_control_tap: None,
     last_escape: None,
     escape_held: false,
-    mouse_anchor: None,
-    watching_since: None,
 });
-static WATCHING_MOUSE: AtomicBool = AtomicBool::new(false);
 static SINK: OnceLock<Box<dyn Fn(Hotkey) + Send + Sync>> = OnceLock::new();
 
 pub fn start(sink: impl Fn(Hotkey) + Send + Sync + 'static) {
     let _ = SINK.set(Box::new(sink));
     thread::spawn(|| unsafe {
         SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_hook), std::ptr::null_mut(), 0);
-        SetWindowsHookExW(WH_MOUSE_LL, Some(mouse_hook), std::ptr::null_mut(), 0);
         let mut message: MSG = std::mem::zeroed();
         while GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) > 0 {}
     });
-}
-
-pub fn watch_mouse(on: bool) {
-    let mut state = STATE.lock().unwrap();
-    if on && WATCHING_MOUSE.load(Ordering::SeqCst) {
-        return;
-    }
-    state.mouse_anchor = None;
-    state.watching_since = on.then(Instant::now);
-    WATCHING_MOUSE.store(on, Ordering::SeqCst);
 }
 
 fn fire(hotkey: Hotkey) {
@@ -178,33 +153,6 @@ fn on_key(virtual_key: u16, is_down: bool, is_up: bool) -> Option<Hotkey> {
         }
     }
     None
-}
-
-unsafe extern "system" fn mouse_hook(code: i32, message: WPARAM, data: LPARAM) -> LRESULT {
-    if code == HC_ACTION as i32 && message as u32 == WM_MOUSEMOVE && WATCHING_MOUSE.load(Ordering::Relaxed) {
-        let mouse = &*(data as *const MSLLHOOKSTRUCT);
-        if mouse.flags & LLMHF_INJECTED == 0 && moved_far(mouse.pt.x, mouse.pt.y) {
-            WATCHING_MOUSE.store(false, Ordering::SeqCst);
-            fire(Hotkey::MouseTakeOver);
-        }
-    }
-    CallNextHookEx(std::ptr::null_mut(), code, message, data)
-}
-
-fn moved_far(x: i32, y: i32) -> bool {
-    let mut state = STATE.lock().unwrap();
-    let in_grace = state.watching_since.is_some_and(|since| since.elapsed() < TAKE_OVER_GRACE);
-    if in_grace {
-        state.mouse_anchor = Some((x, y));
-        return false;
-    }
-    match state.mouse_anchor {
-        None => {
-            state.mouse_anchor = Some((x, y));
-            false
-        }
-        Some((anchor_x, anchor_y)) => (x - anchor_x).abs() + (y - anchor_y).abs() > TAKE_OVER_DISTANCE,
-    }
 }
 
 #[cfg(test)]

@@ -7,7 +7,7 @@ UI Automation, and uses the AI you choose: Claude, Codex, OpenCode, Antigravity 
 - Right Ctrl twice: open Aya and talk hands-free (each short pause sends), or close her.
 - Quiet for 8 seconds (`idleAfterSeconds`): she rests with the microphone closed. Right Ctrl once: listen again.
 - Right Ctrl held: push-to-talk, sent as one request on release.
-- Esc twice, the stop button or moving the mouse: stop.
+- Esc twice or the stop button: stop. Using the mouse or keyboard makes her wait, not stop.
 - Tray icon: type, talk, stop, start with Windows, settings, quit.
 - Settings: `%APPDATA%\Aya\settings.json` (brain, model, effort, work folder, voice, and more).
 

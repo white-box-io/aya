@@ -14,6 +14,7 @@ mod hotkeys;
 mod host_link;
 mod log;
 mod paths;
+mod open_windows;
 mod personality;
 mod process;
 mod settings;
@@ -52,11 +53,6 @@ fn glass_ready() -> bool {
 #[tauri::command]
 fn set_typing(window: WebviewWindow, typing: bool) {
     window::set_typing(&window, typing);
-}
-
-#[tauri::command]
-fn watch_mouse(on: bool) {
-    hotkeys::watch_mouse(on);
 }
 
 #[tauri::command]
@@ -119,7 +115,6 @@ pub fn run() {
             fit_aya,
             glass_ready,
             set_typing,
-            watch_mouse,
             reply_to_host,
             voice_send,
             brain_ask,
